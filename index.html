@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00A650" />
+  <title>Mercadito Express</title>
+  <style>
+    :root {
+      --verde: #00A650;
+      --verde-oscuro: #008741;
+      --verde-suave: #E6F6EC;
+      --rojo: #E53935;
+      --rojo-suave: #FDECEA;
+      --fondo: #EBEBEB;
+      --blanco: #FFFFFF;
+      --texto: #1F2937;
+      --gris: #6B7280;
+      --borde: #E5E7EB;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: #111827;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      background: var(--fondo);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 84px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.4);
+    }
+
+    /* Header estilo MercadoLibre en verde dinero */
+    .header {
+      background: var(--verde);
+      color: var(--blanco);
+      padding: 12px 14px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; }
+    .brand span { background: #FFF; color: var(--verde); padding: 1px 6px; border-radius: 6px; font-size: 12px; margin-left: 4px; }
+    .bcv-pill {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #FFF;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .search-box {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* Banner tienda bloqueada */
+    .lock-banner {
+      display: none;
+      background: #064E3B;
+      color: #FFF;
+      padding: 8px 14px;
+      font-size: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .lock-banner.active { display: flex; }
+    .lock-actions button {
+      border: none;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-caja { background: var(--verde); color: #FFF; }
+    .btn-salir { background: rgba(255,255,255,0.2); color: #FFF; margin-left: 4px; }
+
+    /* Tarjeta de presupuesto */
+    .card {
+      background: var(--blanco);
+      margin: 12px;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .budget-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 2px solid var(--verde);
+      border-radius: 8px;
+      padding: 4px 8px;
+      width: 115px;
+    }
+    .budget-input-wrap input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--texto);
+    }
+    .saldo-box {
+      text-align: right;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--verde-suave);
+      color: var(--verde-oscuro);
+    }
+    .saldo-box.negativo {
+      background: var(--rojo-suave);
+      color: var(--rojo);
+    }
+    .saldo-label { font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .saldo-val { font-size: 18px; font-weight: 800; }
+    .progress-track {
+      height: 8px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--verde);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .progress-fill.negativo { background: var(--rojo); }
+    .budget-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--gris);
+      margin-top: 6px;
+    }
+
+    /* Supermercados */
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--texto);
+      margin: 14px 14px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .store-card {
+      background: var(--blanco);
+      margin: 0 12px 10px;
+      border-radius: 12px;
+      padding: 12px;
+      border: 2px solid transparent;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .store-card.selected { border-color: var(--verde); background: #F7FDF9; }
+    .store-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .store-name { font-weight: 800; font-size: 15px; color: var(--texto); }
+    .store-sub { font-size: 12px; color: var(--gris); margin-top: 2px; }
+    .badge-eco {
+      background: var(--verde-suave);
+      color: var(--verde-oscuro);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pay-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 9px 0;
+    }
+    .pay-tag {
+      background: #F3F4F6;
+      color: #374151;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--verde);
+      color: #FFF;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--verde-oscuro); }
+
+    /* Filtros de categoría */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 12px 10px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      border: 1px solid #D1D5DB;
+      background: var(--blanco);
+      color: var(--texto);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--verde);
+      color: var(--blanco);
+      border-color: var(--verde);
+    }
+
+    /* Productos */
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 12px;
+    }
+    .prod-card {
+      background: var(--blanco);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .prod-emoji { font-size: 28px; text-align: center; background: #F9FAFB; border-radius: 8px; padding: 8px 0; margin-bottom: 8px; }
+    .prod-name { font-size: 13px; font-weight: 700; color: var(--texto); min-height: 36px; line-height: 1.25; }
+    .prod-tag { font-size: 10px; color: var(--verde-oscuro); font-weight: 700; margin-top: 2px; }
+    .prod-price { font-size: 16px; font-weight: 800; color: var(--texto); margin-top: 4px; }
+    .prod-bs { font-size: 11px; color: var(--gris); margin-bottom: 8px; }
+    .qty-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--verde-suave);
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: var(--verde);
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Bottom bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: var(--blanco);
+      border-top: 1px solid var(--borde);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 25;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gris);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tab-btn.active { color: var(--verde); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Modales */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,39,0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      background: var(--blanco);
+      width: 100%;
+      max-width: 380px;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .modal h2 { margin: 0 0 6px; color: var(--verde-oscuro); font-size: 20px; }
+    .modal p { font-size: 13px; color: var(--gris); margin: 0 0 14px; line-height: 1.4; }
+    .modal input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--borde);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .modal input:focus { border-color: var(--verde); }
+    .err-msg { color: var(--rojo); font-size: 12px; font-weight: 700; min-height: 16px; margin-bottom: 8px; }
+    .btn-wa {
+      display: block;
+      width: 100%;
+      background: #25D366;
+      color: #FFF;
+      text-decoration: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--borde);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-top">
+        <div class="brand">Mercadito Express <span>VE</span></div>
+        <button class="bcv-pill" id="bcvBtn">BCV: Bs 50.00 ✎</button>
+      </div>
+      <input type="text" class="search-box" id="searchInput" placeholder="Buscar Harina P.A.N., arroz, pollo..." />
+    </div>
+
+    <!-- BANNER TIENDA BLOQUEADA -->
+    <div class="lock-banner" id="lockBanner">
+      <div>🔒 Comprando en: <strong id="lockedStoreName">-</strong></div>
+      <div class="lock-actions">
+        <button class="btn-caja" onclick="abrirCaja()">Ir a caja</button>
+        <button class="btn-salir" onclick="desbloquearTienda()">Cambiar</button>
+      </div>
+    </div>
+
+    <!-- TARJETA PRESUPUESTO -->
+    <div class="card">
+      <div class="budget-row">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--gris);margin-bottom:4px;">TU PRESUPUESTO (USD)</div>
+          <div class="budget-input-wrap">
+            <span style="font-weight:800;color:var(--verde);margin-right:4px;">$</span>
+            <input type="number" id="budgetInput" value="20" min="1" step="1" />
+          </div>
+        </div>
+        <div class="saldo-box" id="saldoBox">
+          <div class="saldo-label" id="saldoLabel">Saldo disponible</div>
+          <div class="saldo-val" id="saldoVal">$20.00</div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="budget-meta">
+        <span>Gastado: <strong id="gastadoTxt">$0.00</strong> (<span id="gastadoBs">Bs 0.00</span>)</span>
+        <span id="presupuestoBs">Bs 1,000.00</span>
+      </div>
+    </div>
+
+    <!-- VISTA: TIENDAS Y PRODUCTOS -->
+    <div class="view active" id="viewComprar">
+      <div class="section-title">
+        <span>Supermercados cercanos (Puerto Ordaz)</span>
+      </div>
+      <div id="storesList"></div>
+
+      <div class="section-title">
+        <span>Productos del supermercado</span>
+        <span style="font-size:12px;color:var(--verde);" id="cartCountTxt">0 en carrito</span>
+      </div>
+
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-chip active" data-cat="todos">Todos</button>
+        <button class="filter-chip" data-cat="arroz">Arroz</button>
+        <button class="filter-chip" data-cat="harinas">Harinas</button>
+        <button class="filter-chip" data-cat="proteinas">Proteínas</button>
+        <button class="filter-chip" data-cat="basicos">Básicos</button>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- VISTA: MENÚ EN CASA -->
+    <div class="view" id="viewMenu">
+      <div class="section-title"><span>Menú en casa según tu carrito</span></div>
+      <div class="card" id="menuSuggestions"></div>
+    </div>
+
+    <!-- BARRA INFERIOR -->
+    <div class="bottom-bar">
+      <button class="tab-btn active" id="tabComprar" onclick="cambiarVista('comprar')">🛒<span>Mercado</span></button>
+      <button class="tab-btn" id="tabMenu" onclick="cambiarVista('menu')">🍳<span>Menú en casa</span></button>
+      <button class="btn-primary" style="width:auto;padding:10px 16px;" onclick="abrirCaja()">Ir a caja (<span id="btnCajaTotal">$0.00</span>)</button>
+    </div>
+  </div>
+
+  <!-- MODAL ACTIVACIÓN $1 -->
+  <div class="overlay" id="lockOverlay">
+    <div class="modal">
+      <h2>Mercadito Express</h2>
+      <p>
+        <strong>$1 pago único.</strong> Sin mensualidades, sin comisiones ni pagos a futuro.
+        Actívala una vez y es tuya para siempre en tu teléfono.
+      </p>
+      <input type="text" id="actCode" placeholder="Código de activación (ej. ME-PRUEBA-01)" />
+      <input type="tel" id="actPhone" placeholder="Tu número de teléfono" />
+      <div class="err-msg" id="actErr"></div>
+      <button class="btn-primary" onclick="activarApp()">Activar aplicación</button>
+      <a class="btn-wa" id="waBuyLink" href="#" target="_blank">Pedir datos de Pago Móvil / USDT por WhatsApp</a>
+    </div>
+  </div>
+
+  <!-- MODAL TICKET CAJA -->
+  <div class="overlay hidden" id="cajaOverlay">
+    <div class="modal" style="text-align:left;">
+      <h2 style="text-align:center;">Total estimado en caja</h2>
+      <p style="text-align:center;margin-bottom:10px;" id="cajaStoreName">Sin supermercado bloqueado</p>
+      <div id="cajaItems" style="max-height:200px;overflow-y:auto;margin-bottom:10px;"></div>
+      <div class="ticket-row" style="font-weight:800;font-size:16px;border-bottom:none;">
+        <span>Total USD:</span>
+        <span id="cajaTotalUsd">$0.00</span>
+      </div>
+      <div class="ticket-row" style="color:var(--gris);border-bottom:none;padding-top:0;">
+        <span>Estimado en Bs:</span>
+        <span id="cajaTotalBs">Bs 0.00</span>
+      </div>
+      <div id="cajaPayMethods" class="pay-tags" style="margin-top:8px;"></div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="cerrarCaja()">Seguir comprando</button>
+    </div>
+  </div>
+
+  <script>
+    let tasaBCV = 50.00;
+    let presupuesto = 20.00;
+    let tiendaBloqueada = null;
+    let categoriaActiva = 'todos';
+    const carrito = {};
+
+    const supermercados = [
+      {
+        id: 'maxiconsumo',
+        nombre: 'Maxiconsumo Unare',
+        zona: 'Unare · a 1.4 km',
+        factor: 0.96,
+        eco: true,
+        pagos: ['Pago Móvil', 'Zelle', 'Biopago/Huella', 'Débito/Crédito', 'Efectivo USD/Bs']
+      },
+      {
+        id: 'guamo',
+        nombre: 'Hipermercado El Guamo',
+        zona: 'El Caimito · a 0.8 km',
+        factor: 1.00,
+        eco: false,
+        pagos: ['Pago Móvil', 'Biopago/Huella', 'BNC', 'SoyTechno', 'Tarjeta Crédito', 'Efectivo']
+      },
+      {
+        id: 'pequin',
+        nombre: 'Supermercado Pequín',
+        zona: 'Alta Vista · a 2.1 km',
+        factor: 1.04,
+        eco: false,
+        pagos: ['Pago Móvil', 'Zelle', 'Débito/Crédito', 'Efectivo USD/Bs']
+      }
+    ];
+
+    const productos = [
+      // Variantes de arroz solicitadas
+      { id: 'arroz_100', nombre: 'Arroz económico (presentación $1)', precio: 1.00, emoji: '🍚', cat: 'arroz', tag: 'Arroz · 1$' },
+      { id: 'arroz_130', nombre: 'Arroz estándar (presentación regular)', precio: 1.30, emoji: '🍚', cat: 'arroz', tag: 'Arroz · Estándar' },
+      { id: 'arroz_140', nombre: 'Arroz selecto (presentación pequeña)', precio: 1.40, emoji: '🍚', cat: 'arroz', tag: 'Arroz · Selecto' },
+      { id: 'arroz_270', nombre: 'Arroz familiar grande', precio: 2.70, emoji: '🌾', cat: 'arroz', tag: 'Arroz · Grande' },
+
+      // Variantes de Harina P.A.N. y harinas
+      { id: 'harina_blanca', nombre: 'Harina P.A.N. Blanca tradicional 1kg', precio: 1.35, emoji: '🌽', cat: 'harinas', tag: 'Harina · Blanca' },
+      { id: 'harina_amarilla', nombre: 'Harina P.A.N. Amarilla 1kg', precio: 1.35, emoji: '🟡', cat: 'harinas', tag: 'Harina · Amarilla' },
+      { id: 'harina_dulce', nombre: 'Harina P.A.N. Maíz dulce 1kg', precio: 1.45, emoji: '🍯', cat: 'harinas', tag: 'Harina · Dulce' },
+      { id: 'harina_integral', nombre: 'Harina P.A.N. Integral 1kg', precio: 1.50, emoji: '🌿', cat: 'harinas', tag: 'Harina · Integral' },
+      { id: 'harina_eco', nombre: 'Harina de maíz económica 1kg', precio: 1.15, emoji: '📦', cat: 'harinas', tag: 'Harina · Económica' },
+
+      // Proteínas
+      { id: 'pollo', nombre: 'Pollo entero (aprox 2kg)', precio: 6.80, emoji: '🍗', cat: 'proteinas', tag: 'Proteína' },
+      { id: 'huevos', nombre: 'Cartón de huevos (30u)', precio: 5.50, emoji: '🥚', cat: 'proteinas', tag: 'Proteína' },
+      { id: 'queso', nombre: 'Queso blanco 500g', precio: 3.90, emoji: '🧀', cat: 'proteinas', tag: 'Lácteo' },
+
+      // Básicos
+      { id: 'platano', nombre: 'Plátano maduro (1kg)', precio: 1.20, emoji: '🍌', cat: 'basicos', tag: 'Básico' },
+      { id: 'aceite', nombre: 'Aceite vegetal 1L', precio: 3.20, emoji: '🧴', cat: 'basicos', tag: 'Básico' },
+      { id: 'cafe', nombre: 'Café molido 250g', precio: 2.80, emoji: '☕', cat: 'basicos', tag: 'Básico' }
+    ];
+
+    function fmtUsd(n) { return '$' + n.toFixed(2); }
+    function fmtBs(n) { return 'Bs ' + (n * tasaBCV).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function factorActual() {
+      const s = supermercados.find(x => x.id === tiendaBloqueada);
+      return s ? s.factor : 1.0;
+    }
+
+    function renderStores() {
+      const cont = document.getElementById('storesList');
+      cont.innerHTML = supermercados.map(s => {
+        const isSel = tiendaBloqueada === s.id;
+        return `
+          <div class="store-card ${isSel ? 'selected' : ''}">
+            <div class="store-head">
+              <div>
+                <div class="store-name">${s.nombre}</div>
+                <div class="store-sub">${s.zona}</div>
+              </div>
+              ${s.eco ? '<span class="badge-eco">MÁS ECONÓMICO</span>' : ''}
+            </div>
+            <div class="pay-tags">
+              ${s.pagos.map(p => `<span class="pay-tag">${p}</span>`).join('')}
+            </div>
+            <button class="btn-primary" onclick="seleccionarTienda('${s.id}')">
+              ${isSel ? '✓ Supermercado bloqueado (comprando aquí)' : 'Elegir y bloquear este supermercado'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const f = factorActual();
+      const grid = document.getElementById('productGrid');
+      const filtrados = productos.filter(p => {
+        const matchCat = categoriaActiva === 'todos' || p.cat === categoriaActiva;
+        const matchQ = p.nombre.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = filtrados.map(p => {
+        const price = p.precio * f;
+        const qty = carrito[p.id] || 0;
+        return `
+          <div class="prod-card">
+            <div>
+              <div class="prod-emoji">${p.emoji}</div>
+              <div class="prod-name">${p.nombre}</div>
+              <div class="prod-tag">${p.tag}</div>
+              <div class="prod-price">${fmtUsd(price)}</div>
+              <div class="prod-bs">${fmtBs(price)}</div>
+            </div>
+            ${qty === 0
+              ? `<button class="btn-primary" onclick="modQty('${p.id}', 1)">Agregar</button>`
+              : `<div class="qty-bar">
+                  <button class="qty-btn" onclick="modQty('${p.id}', -1)">-</button>
+                  <strong>${qty}</strong>
+                  <button class="qty-btn" onclick="modQty('${p.id}', 1)">+</button>
+                </div>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function modQty(id, delta) {
+      carrito[id] = Math.max(0, (carrito[id] || 0) + delta);
+      if (carrito[id] === 0) delete carrito[id];
+      actualizarTotales();
+      renderProducts();
+      renderMenu();
+    }
+
+    function seleccionarTienda(id) {
+      tiendaBloqueada = id;
+      const s = supermercados.find(x => x.id === id);
+      document.getElementById('lockedStoreName').textContent = s.nombre;
+      document.getElementById('lockBanner').classList.add('active');
+      renderStores();
+      renderProducts();
+      actualizarTotales();
+    }
+
+    function desbloquearTienda() {
+      tiendaBloqueada = null;
+      document.getElementById('lockBanner').classList.remove('active');
+      renderStores();
+      renderProducts();
+      actualizarTotales();
+    }
+
+    function actualizarTotales() {
+      const f = factorActual();
+      let total = 0;
+      let count = 0;
+      Object.entries(carrito).forEach(([id, qty]) => {
+        const p = productos.find(x => x.id === id);
+        if (p) { total += p.precio * f * qty; count += qty; }
+      });
+
+      const saldo = presupuesto - total;
+      const pct = Math.min(100, (total / Math.max(0.01, presupuesto)) * 100);
+
+      document.getElementById('gastadoTxt').textContent = fmtUsd(total);
+      document.getElementById('gastadoBs').textContent = fmtBs(total);
+      document.getElementById('presupuestoBs').textContent = fmtBs(presupuesto);
+      document.getElementById('cartCountTxt').textContent = `${count} en carrito`;
+      document.getElementById('btnCajaTotal').textContent = fmtUsd(total);
+
+      const saldoBox = document.getElementById('saldoBox');
+      const fill = document.getElementById('progressFill');
+      document.getElementById('saldoVal').textContent = fmtUsd(saldo);
+      fill.style.width = pct + '%';
+
+      if (saldo < 0) {
+        saldoBox.classList.add('negativo');
+        fill.classList.add('negativo');
+        document.getElementById('saldoLabel').textContent = 'Presupuesto excedido';
+      } else {
+        saldoBox.classList.remove('negativo');
+        fill.classList.remove('negativo');
+        document.getElementById('saldoLabel').textContent = 'Saldo disponible';
+      }
+    }
+
+    function renderMenu() {
+      const box = document.getElementById('menuSuggestions');
+      const ids = Object.keys(carrito);
+      const tieneHarina = ids.some(id => id.startsWith('harina'));
+      const tieneArroz = ids.some(id => id.startsWith('arroz'));
+
+      if (ids.length === 0) {
+        box.innerHTML = '<p style="font-size:13px;color:var(--gris);margin:0;">Agrega productos a tu carrito y aquí te sugerimos qué cocinar para aprovechar todo.</p>';
+        return;
+      }
+      const ideas = [];
+      if (tieneHarina && ids.includes('queso')) ideas.push('<strong>Desayuno / Cena:</strong> Arepas con queso blanco.');
+      if (ids.includes('pollo') && tieneArroz) ideas.push('<strong>Almuerzo fuerte:</strong> Pollo guisado con arroz.');
+      if (ids.includes('huevos') && ids.includes('platano')) ideas.push('<strong>Rápido y económico:</strong> Plátano maduro con huevo revuelto.');
+      if (ideas.length === 0) ideas.push('<strong>Sugerencia:</strong> Combina tus ingredientes con una proteína o harina para armar almuerzos completos.');
+      box.innerHTML = ideas.map(i => `<p style="font-size:13px;margin:0 0 8px;">${i}</p>`).join('');
+    }
+
+    function cambiarVista(v) {
+      document.getElementById('viewComprar').classList.toggle('active', v === 'comprar');
+      document.getElementById('viewMenu').classList.toggle('active', v === 'menu');
+      document.getElementById('tabComprar').classList.toggle('active', v === 'comprar');
+      document.getElementById('tabMenu').classList.toggle('active', v === 'menu');
+    }
+
+    function abrirCaja() {
+      const f = factorActual();
+      const s = supermercados.find(x => x.id === tiendaBloqueada);
+      document.getElementById('cajaStoreName').textContent = s ? s.nombre : 'Sin supermercado bloqueado (precios estimados)';
+      const itemsEl = document.getElementById('cajaItems');
+      let total = 0;
+      const rows = Object.entries(carrito).map(([id, qty]) => {
+        const p = productos.find(x => x.id === id);
+        const sub = p.precio * f * qty;
+        total += sub;
+        return `<div class="ticket-row"><span>${qty}x ${p.nombre}</span><strong>${fmtUsd(sub)}</strong></div>`;
+      });
+      itemsEl.innerHTML = rows.length ? rows.join('') : '<p style="font-size:13px;color:var(--gris);text-align:center;">Aún no agregaste productos.</p>';
+      document.getElementById('cajaTotalUsd').textContent = fmtUsd(total);
+      document.getElementById('cajaTotalBs').textContent = fmtBs(total);
+      document.getElementById('cajaPayMethods').innerHTML = s ? s.pagos.map(p => `<span class="pay-tag">${p}</span>`).join('') : '';
+      document.getElementById('cajaOverlay').classList.remove('hidden');
+    }
+
+    function cerrarCaja() {
+      document.getElementById('cajaOverlay').classList.add('hidden');
+    }
+
+    function activarApp() {
+      const code = document.getElementById('actCode').value.trim().toUpperCase();
+      const phone = document.getElementById('actPhone').value.trim();
+      const err = document.getElementById('actErr');
+      if (!code || !phone) {
+        err.textContent = 'Ingresa tu código y número de teléfono.';
+        return;
+      }
+      if (code !== 'ME-PRUEBA-01') {
+        err.textContent = 'Código inválido o ya utilizado en otro dispositivo.';
+        return;
+      }
+      localStorage.setItem('mercadito_activado', 'true');
+      localStorage.setItem('mercadito_telefono', phone);
+      document.getElementById('lockOverlay').classList.add('hidden');
+    }
+
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        categoriaActiva = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    document.getElementById('waBuyLink').href = 'https://wa.me/?text=' + encodeURIComponent('Hola, quiero comprar Mercadito Express ($1 pago único).');
+    document.getElementById('budgetInput').addEventListener('input', e => {
+      presupuesto = Math.max(0, parseFloat(e.target.value) || 0);
+      actualizarTotales();
+    });
+    document.getElementById('searchInput').addEventListener('input', renderProducts);
+    document.getElementById('bcvBtn').addEventListener('click', () => {
+      const nueva = prompt('Ingresa la tasa BCV actual (Bs por 1 USD):', tasaBCV);
+      const val = parseFloat(nueva);
+      if (!isNaN(val) && val > 0) {
+        tasaBCV = val;
+        document.getElementById('bcvBtn').textContent = `BCV: Bs ${tasaBCV.toFixed(2)} ✎`;
+        renderProducts();
+        actualizarTotales();
+      }
+    });
+
+    if (localStorage.getItem('mercadito_activado') === 'true') {
+      document.getElementById('lockOverlay').classList.add('hidden');
+    }
+
+    renderStores();
+    renderProducts();
+    renderMenu();
+    actualizarTotales();
+  </script>
+</body>
+</html>
