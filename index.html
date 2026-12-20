@@ -781,9 +781,8 @@
     renderProducts();
     renderMenu();
     actualizarTotales();
-    const SUPABASE_URL = "https://TU-PROJECT-REF.supabase.co";
-const SUPABASE_ANON_KEY = "TU_ANON_PUBLIC_KEY"; // Nunca service_role aquí
-
+    const SUPABASE_URL = "https://wkqooeqmecixdwxgkwnn.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_fK1BXd6GGJ7ZVQc_BiMwFw_mVFIvIHB";
 async function obtenerTasaBCV() {
   const res = await fetch(
     `${SUPABASE_URL}/rest/v1/configuracion?clave=eq.tasa_bcv&select=valor,actualizado_en`,
