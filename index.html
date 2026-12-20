@@ -800,6 +800,22 @@ async function obtenerTasaBCV() {
 
   const data = await res.json();
   return data[0] ?? null;
+}
+  (async () => {
+  try {
+    const cfg = await obtenerTasaBCV();
+    const nuevaTasa = parseFloat(cfg?.valor);
+    if (!isNaN(nuevaTasa) && nuevaTasa > 0) {
+      tasaBCV = nuevaTasa;
+      const bcvBtn = document.getElementById('bcvBtn');
+      if (bcvBtn) bcvBtn.textContent = `BCV: Bs ${tasaBCV.toFixed(2)}`;
+      if (typeof renderProducts === 'function') renderProducts();
+      if (typeof actualizarTotales === 'function') actualizarTotales();
+    }
+  } catch (e) {
+    console.warn('No se pudo cargar tasa BCV desde Supabase:', e);
+  }
+})();
   </script>
 </body>
 </html>
